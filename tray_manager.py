@@ -21,23 +21,31 @@ def get_tray_icon_image():
     return img
 
 class TrayManager:
-    def __init__(self, app_callbacks):
+    def __init__(self, app_callbacks, get_auto_schedule_state):
         self.callbacks = app_callbacks
+        self.get_auto_state = get_auto_schedule_state
         self.icon = None
         self._init_tray()
 
     def _init_tray(self):
         image = get_tray_icon_image()
+        
+        def auto_label(item):
+            active = self.get_auto_state()
+            return f"⏰ Modo Automático: {'Ligado' if active else 'Desligado'}"
+
         menu = Menu(
             item('🔆 Abrir Painel', self._on_show, default=True),
             Menu.SEPARATOR,
-            item('☀️ 100% Dia Claro', lambda: self._trigger('combined', 100, 0)),
-            item('💻 75% Padrão', lambda: self._trigger('combined', 75, 0)),
-            item('📖 45% Leitura (Luz Quente)', lambda: self._trigger('combined', 45, 35)),
-            item('🌙 20% Noturno (Anti Luz Azul)', lambda: self._trigger('combined', 20, 70)),
-            item('🌑 5% Mínimo', lambda: self._trigger('combined', 5, 85)),
+            item(auto_label, lambda: self._trigger('toggle_auto_schedule')),
             Menu.SEPARATOR,
-            item('🛡️ Alternar Anti Luz Azul (Liga/Desliga)', lambda: self._trigger('toggle_warmth')),
+            item('☀️ 100% Dia Claro', lambda: self._trigger('combined', 100, 0)),
+            item('💻 75% Padrão (19h)', lambda: self._trigger('combined', 75, 0)),
+            item('📖 45% Leitura (22h)', lambda: self._trigger('combined', 45, 35)),
+            item('🌙 20% Noturno (00h)', lambda: self._trigger('combined', 20, 70)),
+            item('🌑 5% Mínimo (01h)', lambda: self._trigger('combined', 5, 85)),
+            Menu.SEPARATOR,
+            item('🛡️ Alternar Anti Luz Azul', lambda: self._trigger('toggle_warmth')),
             Menu.SEPARATOR,
             item('❌ Sair', self._on_exit)
         )

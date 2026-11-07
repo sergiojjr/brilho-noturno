@@ -6,11 +6,17 @@ Aplicativo moderno, sem bordas (*frameless*) e ultra leve para Windows para cont
 
 ## 🌟 Funcionalidades
 
+* ⏰ **Alternância Automática ao Anoitecer:** Ajusta automaticamente a intensidade do brilho e a proteção de luz azul ao longo da noite:
+  * **19:00:** 75% Brilho / 0% Calor (Modo Padrão)
+  * **22:00:** 45% Brilho / 35% Calor (Modo Leitura)
+  * **00:00:** 20% Brilho / 70% Calor (Modo Noturno)
+  * **01:00:** 5% Brilho / 85% Calor (Modo Mínimo / Madrugada)
+  * **07:00:** 100% Brilho / 0% Calor (Modo Dia Claro)
 * ☀️ **Controle Real de Brilho (DDC/CI):** Ajusta diretamente o brilho físico da lâmpada/painel do monitor externo via protocolo VESA DDC/CI (Win32 `dxva2.dll`).
 * 🌙 **Anti Luz Azul Real por Hardware:** Redução física do canal azul (Blue Gain VCP 0x1A) no próprio painel do monitor, mantendo contraste nítido e sem impacto de performance.
 * ⚡ **Prevenção de Travamentos (Debounce de 150ms):** Proteção inteligente contra bombardeamento do barramento I2C, evitando *timeouts* no driver da placa de vídeo (AMD Radeon / Intel / NVIDIA).
 * 🔲 **Interface Moderna sem Bordas (*Frameless*):** Tema escuro contemporâneo, cabeçalho personalizado e janela arrastável com cantos arredondados.
-* 📌 **Bandeja do Sistema (*System Tray*):** Ícone personalizado de Sol/Lua perto do relógio com menu rápido de modos pré-definidos.
+* 📌 **Bandeja do Sistema (*System Tray*):** Ícone personalizado de Sol/Lua perto do relógio com menu rápido de modos pré-definidos e toggle do modo automático.
 * 🚀 **Iniciar com o Windows:** Caixa de seleção integrada para inicialização automática com o sistema.
 * 🛡️ **Confirmação Inteligente ao Fechar:** Ao clicar em `✕`, permite escolher entre **Minimizar** para a bandeja ou **Fechar** (restaurando as cores originais de fábrica).
 
@@ -19,10 +25,10 @@ Aplicativo moderno, sem bordas (*frameless*) e ultra leve para Windows para cont
 ## 🎛️ Modos Pré-definidos
 
 * ☀️ **100% Dia Claro:** Brilho máximo (100%) e temperatura neutra (0% calor).
-* 💻 **75% Padrão:** Nível balanceado para trabalho diário no PC.
-* 📖 **45% Leitura:** Luz moderada com toque suave de calor (35%) para leitura prolongada.
-* 🌙 **20% Noturno:** Luz baixa com forte corte de luz azul (70%) para ambientes escuros.
-* 🌑 **5% Mínimo:** Nível ultra baixo e máximo corte de azul (85%) para a madrugada.
+* 💻 **75% 19h:** Nível balanceado para o início da noite.
+* 📖 **45% 22h:** Luz moderada com toque suave de calor (35%) para leitura prolongada.
+* 🌙 **20% 00h:** Luz baixa com forte corte de luz azul (70%) para ambientes escuros.
+* 🌑 **5% 01h:** Nível ultra baixo e máximo corte de azul (85%) para a madrugada.
 
 ---
 
