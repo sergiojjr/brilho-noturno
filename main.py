@@ -134,17 +134,17 @@ class ModernFramelessApp:
         content = ttk.Frame(self.container, style="Main.TFrame", padding="14 8 14 8")
         content.pack(fill="both", expand=True)
 
-        # 2. Card de Modo Noturno Automatico (Agendador por Horario)
-        self._build_auto_schedule_card(content)
-
-        # 3. Card de Brilho
+        # 2. Card de Brilho
         self._build_brightness_card(content)
 
-        # 4. Card de Calor / Anti Luz Azul
+        # 3. Card de Calor / Anti Luz Azul
         self._build_warmth_card(content)
 
-        # 5. Modos Combinados
+        # 4. Modos Combinados
         self._build_presets_section(content)
+
+        # 5. Card Compacto de Modo Noturno Automatico
+        self._build_auto_schedule_card(content)
 
         # 6. Barra Inferior com Checkboxes e Status
         self._build_bottom_bar(content)
@@ -173,12 +173,6 @@ class ModernFramelessApp:
         btn_box = tk.Frame(title_bar, bg="#18181c")
         btn_box.pack(side="right")
 
-        btn_min = tk.Button(
-            btn_box, text="—", bg="#18181c", fg="#a1a1aa", activebackground="#27272a", activeforeground="#ffffff",
-            font=("Segoe UI", 8), bd=0, relief="flat", width=4, height=1, cursor="hand2", command=self.minimize_to_tray
-        )
-        btn_min.pack(side="left")
-
         btn_close = tk.Button(
             btn_box, text="✕", bg="#18181c", fg="#a1a1aa", activebackground="#ef4444", activeforeground="#ffffff",
             font=("Segoe UI", 8), bd=0, relief="flat", width=4, height=1, cursor="hand2", command=self.minimize_to_tray
@@ -195,8 +189,8 @@ class ModernFramelessApp:
         self.root.geometry(f"+{x}+{y}")
 
     def _build_auto_schedule_card(self, parent):
-        card = ttk.Frame(parent, style="Card.TFrame", padding="8 8 8 8")
-        card.pack(fill="x", pady=(0, 6))
+        card = ttk.Frame(parent, style="Card.TFrame", padding="8 6 8 6")
+        card.pack(fill="x", pady=(0, 4))
 
         top_row = ttk.Frame(card, style="Card.TFrame")
         top_row.pack(fill="x")
@@ -212,29 +206,12 @@ class ModernFramelessApp:
 
         self.auto_badge_lbl = ttk.Label(
             top_row,
-            text="ATIVO",
+            text="ATIVO" if self.auto_schedule_var.get() else "DESATIVADO",
             style="Card.TLabel",
             font=("Segoe UI", 8, "bold"),
             foreground="#10b981" if self.auto_schedule_var.get() else "#71717a"
         )
         self.auto_badge_lbl.pack(side="right")
-
-        # Linha explicativa dos horarios
-        self.auto_schedule_info_lbl = ttk.Label(
-            card,
-            text="05:40: 100%  •  19h: 75%  •  23h: 45%  •  00h: 20%  •  01h: 5%",
-            style="CardMuted.TLabel",
-            font=("Segoe UI", 8)
-        )
-        self.auto_schedule_info_lbl.pack(anchor="w", pady=(2, 0))
-
-        # Status do slot atual / proximo
-        self.auto_next_lbl = ttk.Label(
-            card,
-            text="Calculando próximo horário...",
-            style="Highlight.TLabel"
-        )
-        self.auto_next_lbl.pack(anchor="w", pady=(1, 0))
 
     def _build_brightness_card(self, parent):
         card = ttk.Frame(parent, style="Card.TFrame", padding="8 8 8 8")
@@ -387,10 +364,6 @@ class ModernFramelessApp:
 
         if is_auto:
             self.auto_badge_lbl.config(text="ATIVO", foreground="#10b981")
-            self.auto_next_lbl.config(
-                text=f"Atual: {slot['name']}  •  Próximo: {slot['next_change']}",
-                foreground="#38bdf8"
-            )
 
             # Aplica mudanca se o slot mudou ou se for a primeira execucao
             if force_first_run or (slot["id"] != self._last_applied_slot_id):
@@ -398,10 +371,6 @@ class ModernFramelessApp:
                 self.set_combined(slot["brightness"], slot["warmth"])
         else:
             self.auto_badge_lbl.config(text="DESATIVADO", foreground="#71717a")
-            self.auto_next_lbl.config(
-                text="Modo manual ativo (agendamento pausado)",
-                foreground="#71717a"
-            )
 
         # Reagenda para checar a cada 15 segundos
         self.root.after(15000, self._check_schedule_loop)
@@ -416,10 +385,6 @@ class ModernFramelessApp:
             self._check_schedule_loop(force_first_run=True)
         else:
             self.auto_badge_lbl.config(text="DESATIVADO", foreground="#71717a")
-            self.auto_next_lbl.config(
-                text="Modo manual ativo (agendamento pausado)",
-                foreground="#71717a"
-            )
 
     def _toggle_auto_schedule_from_tray(self):
         cur = self.auto_schedule_var.get()

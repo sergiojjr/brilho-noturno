@@ -1,8 +1,8 @@
-﻿; Script do Inno Setup para Controle de Brilho & Luz Noturna
+; Script do Inno Setup para Controle de Brilho & Luz Noturna
 
 #define MyAppName "Controle de Brilho & Luz Noturna"
 #define MyAppShortName "ControleBrilho"
-#define MyAppVersion "1.3.0"
+#define MyAppVersion "1.3.1"
 #define MyAppPublisher "sergiojjr"
 #define MyAppURL "https://github.com/sergiojjr/brilho-noturno"
 #define MyAppExeName "ControleBrilho.exe"
