@@ -35,7 +35,6 @@ class ModernFramelessApp:
         # Variaveis de Estado
         self.brightness_var = tk.IntVar(value=75)
         self.warmth_var = tk.IntVar(value=0) # 0% ate 100%
-        self.always_on_top_var = tk.BooleanVar(value=self.config.get("always_on_top", False))
         self.autostart_var = tk.BooleanVar(value=is_autostart_enabled())
         self.auto_schedule_var = tk.BooleanVar(value=self.config.get("auto_schedule", True))
 
@@ -66,9 +65,6 @@ class ModernFramelessApp:
 
         # Deteccao inicial de monitores
         self._detect_monitors()
-
-        # Aplicar Always on top salvo
-        self._toggle_always_on_top()
 
         # Iniciar verificacao do agendador automatico
         self._check_schedule_loop(force_first_run=True)
@@ -312,11 +308,8 @@ class ModernFramelessApp:
             presets_frame.grid_columnconfigure(i, weight=1)
 
     def _build_bottom_bar(self, parent):
-        self.status_lbl = ttk.Label(parent, text="✓ Hardware DDC/CI ativo", foreground="#10b981", font=("Segoe UI", 8))
-        self.status_lbl.pack(fill="x", pady=(4, 4))
-
         bottom_frame = ttk.Frame(parent, style="Main.TFrame")
-        bottom_frame.pack(fill="x", pady=(0, 2))
+        bottom_frame.pack(fill="x", pady=(4, 2))
 
         chk_autostart = ttk.Checkbutton(
             bottom_frame,
@@ -326,13 +319,8 @@ class ModernFramelessApp:
         )
         chk_autostart.pack(side="left")
 
-        chk_top = ttk.Checkbutton(
-            bottom_frame,
-            text="Fixar no Topo",
-            variable=self.always_on_top_var,
-            command=self._toggle_always_on_top
-        )
-        chk_top.pack(side="right")
+        self.status_lbl = ttk.Label(bottom_frame, text="✓ Hardware DDC/CI ativo", foreground="#10b981", font=("Segoe UI", 8))
+        self.status_lbl.pack(side="right")
 
     def _setup_tray(self):
         callbacks = {
@@ -440,12 +428,6 @@ class ModernFramelessApp:
     def _on_toggle_autostart(self):
         enabled = self.autostart_var.get()
         set_autostart(enabled)
-
-    def _toggle_always_on_top(self):
-        val = self.always_on_top_var.get()
-        self.root.attributes("-topmost", val)
-        self.config["always_on_top"] = val
-        save_config(self.config)
 
     def minimize_to_tray(self):
         self.root.withdraw()
