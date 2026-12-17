@@ -54,6 +54,13 @@ python main.py
 pyinstaller --noconfirm --onefile --windowed --name "ControleBrilho" --icon "app_icon.ico" --add-data "app_icon.ico;." main.py
 ```
 
+### Gerar o Instalador Setup (`ControleBrilho_Setup.exe`)
+Com o [Inno Setup 6](https://jrsoftware.org/isinfo.php) instalado no Windows, execute após compilar o `.exe`:
+```bash
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+```
+O instalador será gerado em `dist/ControleBrilho_Setup.exe` (também compilado automaticamente nas [Releases do GitHub](https://github.com/sergiojjr/brilho-noturno/releases)).
+
 ---
 
 ## 📄 Licença

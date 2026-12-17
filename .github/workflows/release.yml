@@ -30,15 +30,28 @@ jobs:
         run: |
           python -m PyInstaller --noconfirm --onefile --windowed --name "ControleBrilho" --icon "app_icon.ico" --add-data "app_icon.ico;." main.py
 
-      - name: Upload artifact
+      - name: Build Windows Setup Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc installer.iss
+
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ControleBrilho-Windows
-          path: dist/ControleBrilho.exe
+          path: |
+            dist/ControleBrilho.exe
+            dist/ControleBrilho_Setup.exe
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/ControleBrilho.exe
+          files: |
+            dist/ControleBrilho.exe
+            dist/ControleBrilho_Setup.exe
           generate_release_notes: true
