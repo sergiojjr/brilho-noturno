@@ -30,11 +30,11 @@ def save_config(config_data: dict):
 class AutoScheduler:
     """
     Agendador automatico de modos por horario:
-    - 19h: 75% Brilho / 0% Calor
-    - 22h: 45% Brilho / 35% Calor
-    - 00h: 20% Brilho / 70% Calor
-    - 01h: 5% Brilho / 85% Calor
-    - 07h: 100% Brilho / 0% Calor (Dia)
+    - 05:40: 100% Brilho / 0% Calor (Dia)
+    - 19:00: 75% Brilho / 0% Calor
+    - 23:00: 45% Brilho / 35% Calor
+    - 00:00: 20% Brilho / 70% Calor
+    - 01:00: 5% Brilho / 85% Calor
     """
 
     @staticmethod
@@ -44,17 +44,17 @@ class AutoScheduler:
         
         t = now.time()
 
-        # 01:00 as 06:59 -> 5%
-        if time(1, 0) <= t < time(7, 0):
+        # 01:00 as 05:39 -> 5%
+        if time(1, 0) <= t < time(5, 40):
             return {
                 "id": "madrugada",
                 "name": "01h - Mínimo (5%)",
                 "brightness": 5,
                 "warmth": 85,
-                "next_change": "07:00 (100%)"
+                "next_change": "05:40 (100%)"
             }
-        # 07:00 as 18:59 -> 100% (Dia)
-        elif time(7, 0) <= t < time(19, 0):
+        # 05:40 as 18:59 -> 100% (Dia)
+        elif time(5, 40) <= t < time(19, 0):
             return {
                 "id": "dia",
                 "name": "Dia Claro (100%)",
@@ -62,20 +62,20 @@ class AutoScheduler:
                 "warmth": 0,
                 "next_change": "19:00 (75%)"
             }
-        # 19:00 as 21:59 -> 75%
-        elif time(19, 0) <= t < time(22, 0):
+        # 19:00 as 22:59 -> 75%
+        elif time(19, 0) <= t < time(23, 0):
             return {
                 "id": "19h",
                 "name": "19h - Padrão (75%)",
                 "brightness": 75,
                 "warmth": 0,
-                "next_change": "22:00 (45%)"
+                "next_change": "23:00 (45%)"
             }
-        # 22:00 as 23:59 -> 45%
-        elif time(22, 0) <= t <= time(23, 59, 59):
+        # 23:00 as 23:59 -> 45%
+        elif time(23, 0) <= t <= time(23, 59, 59):
             return {
-                "id": "22h",
-                "name": "22h - Leitura (45%)",
+                "id": "23h",
+                "name": "23h - Leitura (45%)",
                 "brightness": 45,
                 "warmth": 35,
                 "next_change": "00:00 (20%)"

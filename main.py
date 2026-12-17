@@ -12,14 +12,11 @@ class ModernFramelessApp:
         self.root = root
         self.root.overrideredirect(True) # Janela sem bordas nativas
         
-        # Dimensoes compactas e proporcionais
+        # Largura fixa; altura sera calculada automaticamente apos montar a UI
         self.width = 440
-        self.height = 530
-        self.root.geometry(f"{self.width}x{self.height}")
+        self.height = 440
         self.root.configure(bg="#121214")
-
-        # Centralizar na tela
-        self._center_window(self.width, self.height)
+        self.root.protocol("WM_DELETE_WINDOW", self.minimize_to_tray)
 
         # Configurar icone se existir
         icon_path = os.path.join(os.path.dirname(__file__), "app_icon.ico")
@@ -58,6 +55,11 @@ class ModernFramelessApp:
 
         # Construir UI sem bordas
         self._build_ui()
+
+        # Ajustar altura exata ao conteudo (sem espaco vazio embaixo) e centralizar
+        self.root.update_idletasks()
+        self.height = self.root.winfo_reqheight()
+        self._center_window(self.width, self.height)
 
         # Configurar Bandeja do Sistema
         self._setup_tray()
@@ -179,7 +181,7 @@ class ModernFramelessApp:
 
         btn_close = tk.Button(
             btn_box, text="✕", bg="#18181c", fg="#a1a1aa", activebackground="#ef4444", activeforeground="#ffffff",
-            font=("Segoe UI", 8), bd=0, relief="flat", width=4, height=1, cursor="hand2", command=self._ask_close_or_minimize
+            font=("Segoe UI", 8), bd=0, relief="flat", width=4, height=1, cursor="hand2", command=self.minimize_to_tray
         )
         btn_close.pack(side="left")
 
@@ -220,7 +222,7 @@ class ModernFramelessApp:
         # Linha explicativa dos horarios
         self.auto_schedule_info_lbl = ttk.Label(
             card,
-            text="19h: 75%  •  22h: 45%  •  00h: 20%  •  01h: 5%",
+            text="05:40: 100%  •  19h: 75%  •  23h: 45%  •  00h: 20%  •  01h: 5%",
             style="CardMuted.TLabel",
             font=("Segoe UI", 8)
         )
@@ -308,9 +310,9 @@ class ModernFramelessApp:
         presets_frame.pack(fill="x", pady=(0, 6))
 
         presets = [
-            ("☀️ 100%", "Dia", 100, 0),
+            ("☀️ 100%", "Dia 5:40", 100, 0),
             ("💻 75%", "19h", 75, 0),
-            ("📖 45%", "22h", 45, 35),
+            ("📖 45%", "23h", 45, 35),
             ("🌙 20%", "00h", 20, 70),
             ("🌑 5%", "01h", 5, 85),
         ]
@@ -333,8 +335,11 @@ class ModernFramelessApp:
             presets_frame.grid_columnconfigure(i, weight=1)
 
     def _build_bottom_bar(self, parent):
+        self.status_lbl = ttk.Label(parent, text="✓ Hardware DDC/CI ativo", foreground="#10b981", font=("Segoe UI", 8))
+        self.status_lbl.pack(fill="x", pady=(4, 4))
+
         bottom_frame = ttk.Frame(parent, style="Main.TFrame")
-        bottom_frame.pack(fill="x", side="bottom")
+        bottom_frame.pack(fill="x", pady=(0, 2))
 
         chk_autostart = ttk.Checkbutton(
             bottom_frame,
@@ -351,9 +356,6 @@ class ModernFramelessApp:
             command=self._toggle_always_on_top
         )
         chk_top.pack(side="right")
-
-        self.status_lbl = ttk.Label(parent, text="✓ Hardware DDC/CI ativo", foreground="#10b981", font=("Segoe UI", 8))
-        self.status_lbl.pack(side="bottom", fill="x", pady=(0, 4))
 
     def _setup_tray(self):
         callbacks = {
@@ -479,47 +481,6 @@ class ModernFramelessApp:
         self.root.attributes("-topmost", val)
         self.config["always_on_top"] = val
         save_config(self.config)
-
-    def _ask_close_or_minimize(self):
-        dialog = tk.Toplevel(self.root)
-        dialog.overrideredirect(True)
-        dialog.configure(bg="#27272a")
-
-        dw, dh = 320, 160
-        rx = self.root.winfo_x() + (self.width - dw) // 2
-        ry = self.root.winfo_y() + (self.height - dh) // 2
-        dialog.geometry(f"{dw}x{dh}+{rx}+{ry}")
-        dialog.attributes("-topmost", True)
-        dialog.grab_set()
-
-        box = tk.Frame(dialog, bg="#18181b", bd=1, relief="solid")
-        box.pack(fill="both", expand=True, padx=1, pady=1)
-
-        tk.Label(box, text="Fechar aplicativo?", fg="#ffffff", bg="#18181b", font=("Segoe UI", 11, "bold")).pack(pady=(16, 4))
-        tk.Label(box, text="Deseja minimizar para a bandeja\nou encerrar totalmente?", fg="#a1a1aa", bg="#18181b", font=("Segoe UI", 9)).pack(pady=(0, 16))
-
-        btn_row = tk.Frame(box, bg="#18181b")
-        btn_row.pack(fill="x", padx=16, pady=(0, 12))
-
-        def on_minimize():
-            dialog.destroy()
-            self.minimize_to_tray()
-
-        def on_close_app():
-            dialog.destroy()
-            self.exit_app()
-
-        def on_cancel():
-            dialog.destroy()
-
-        btn_min = tk.Button(btn_row, text="Minimizar", bg="#38bdf8", fg="#000000", font=("Segoe UI", 9, "bold"), relief="flat", bd=0, cursor="hand2", width=9, height=1, command=on_minimize)
-        btn_min.pack(side="left", padx=2)
-
-        btn_exit = tk.Button(btn_row, text="Fechar", bg="#ef4444", fg="#ffffff", font=("Segoe UI", 9, "bold"), relief="flat", bd=0, cursor="hand2", width=9, height=1, command=on_close_app)
-        btn_exit.pack(side="left", padx=2)
-
-        btn_canc = tk.Button(btn_row, text="Cancelar", bg="#27272a", fg="#d4d4d8", font=("Segoe UI", 9), relief="flat", bd=0, cursor="hand2", width=9, height=1, command=on_cancel)
-        btn_canc.pack(side="left", padx=2)
 
     def minimize_to_tray(self):
         self.root.withdraw()
